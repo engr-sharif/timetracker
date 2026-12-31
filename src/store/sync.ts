@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { createGist, findGist, readGistDoc, writeGistFiles, DOC_FILE } from '@/lib/gist'
 import { docHash, mergeDocs } from '@/lib/sync'
+import { withoutExperience } from '@/features/experience/privacy'
 import { migrateV3 } from '@/lib/migrate'
 import { useAuth } from './auth'
 import { normalizeDoc, useWorkspace } from './workspace'
@@ -32,7 +33,7 @@ async function runSync() {
     let gistId = cfg.gistId
     if (!gistId) {
       gistId = (await findGist(cfg.token)) ?? undefined
-      if (!gistId) gistId = await createGist(cfg.token, JSON.stringify(useWorkspace.getState().doc))
+      if (!gistId) gistId = await createGist(cfg.token, JSON.stringify(withoutExperience(useWorkspace.getState().doc)))
       useAuth.getState().setSync({ ...cfg, gistId })
     }
 
@@ -46,8 +47,10 @@ async function runSync() {
     const mergedHash = docHash(merged)
     if (mergedHash !== docHash(local)) useWorkspace.getState().replaceDoc(merged)
 
-    if (mergedHash !== remoteHash) {
-      await writeGistFiles(cfg.token, gistId, { [DOC_FILE]: JSON.stringify(merged) })
+    // Experience records name clients and references, so they stay out of the gist unless the person opts in.
+    const outgoing = withoutExperience(merged)
+    if (docHash(outgoing) !== remoteHash) {
+      await writeGistFiles(cfg.token, gistId, { [DOC_FILE]: JSON.stringify(outgoing) })
     }
     useSync.setState({ status: 'idle', lastSyncedAt: new Date().toISOString() })
   } catch (e) {

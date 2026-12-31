@@ -162,6 +162,8 @@ export interface FileMeta extends BaseRecord {
   starred: boolean
   /** true when the blob has also been uploaded to the sync backend */
   synced?: boolean
+  /** SHA-256 of the contents (set for experience evidence, to catch duplicates) */
+  sha256?: string
 }
 
 /** A page in a PDF Studio document: page `index` (0-based) of the PDF stored as file `src`. */
@@ -250,6 +252,123 @@ export interface Snippet extends BaseRecord {
   uses: number
 }
 
+/* ------------------------------------------------------------------ */
+/*  PE experience (see src/features/experience)                        */
+/* ------------------------------------------------------------------ */
+
+export interface Address {
+  street1: string
+  street2?: string
+  city: string
+  state: string
+  zip: string
+  country: string
+}
+
+/** Does this work count as civil engineering experience? The person decides; the app only prompts. */
+export type ExpCounts = 'yes' | 'unsure' | 'no'
+
+/** One thing the person engineered. `date` is when the WORK happened, never when it was typed in. */
+export interface ExpLog extends BaseRecord {
+  date: string // yyyy-MM-dd
+  /** last day, when the entry covers a period */
+  endDate?: string
+  /** how exact the date is; 'month' entries always store the 1st */
+  precision: 'day' | 'month'
+  title: string
+  engagementId?: string
+  projectId?: string
+  /** specific engineering tasks */
+  work: string
+  /** decisions or recommendations, and the judgment behind them */
+  decision: string
+  /** the fixed work it was for, with location and type */
+  fixedWork: string
+  /** who reviewed it or was in responsible charge */
+  referenceId?: string
+  hours?: number
+  counts: ExpCounts
+  /** where the source documents live, when the files themselves shouldn't be stored here */
+  docRefs: string
+  fileIds: string[]
+  tags: string[]
+  /** added after the fact, from old records */
+  backfilled: boolean
+  /** imported and not yet reviewed */
+  needsReview?: boolean
+  /** timesheet entries this was built from */
+  entryIds?: string[]
+  sample?: boolean
+}
+
+export type EngagementStatus = 'draft' | 'ready' | 'submitted' | 'verified'
+
+/** Mirrors Part A of the Board's Work Experience Engagement/Reference. */
+export interface Engagement extends BaseRecord {
+  from: string
+  /** unset while the engagement is ongoing */
+  to?: string
+  /** what the person claims; unset = use the suggested figure */
+  qualifyingMonths?: number
+  /** months inside the dates that don't qualify (training, project management, other branches…) */
+  nonQualifyingMonths: number
+  hoursPerWeek: number
+  jobTitle: string
+  employer: string
+  employerAddress: Address
+  employerPhone: string
+  referenceId?: string
+  duties: string
+  responsibility: string
+  decisions: string
+  projectsText: string
+  /** Workbench projects whose hours and entries belong to this engagement */
+  projectIds: string[]
+  /** federal employees are exempt from the licensed-reference rule */
+  federal: boolean
+  status: EngagementStatus
+  sample?: boolean
+}
+
+export type RefRelation = 'responsible-charge' | 'indirect' | 'coworker' | 'distant' | 'client'
+
+/** A professional reference: the person who completes Part B. */
+export interface Reference extends BaseRecord {
+  name: string
+  title: string
+  company: string
+  email: string
+  phone: string
+  address: Address
+  licensed: boolean
+  licenseNumber: string
+  licenseState: string
+  licenseDiscipline: string
+  licenseIssued?: string
+  licenseExpires?: string
+  relation: RefRelation
+  /** by birth, marriage or adoption */
+  related: boolean
+  seenWork: boolean
+  asked: 'not-yet' | 'asked' | 'agreed' | 'declined'
+  notes: string
+  sample?: boolean
+}
+
+/** Single record (id 'exp-profile') holding the person's own targets. */
+export interface ExpProfile extends BaseRecord {
+  /** total months the Board requires, before education credit */
+  requiredMonths: number
+  /** education credit in months; unset until the person chooses */
+  educationMonths?: number
+  graduated?: string
+  postgradFrom?: string
+  postgradTo?: string
+  targetDate?: string
+  /** off = experience records are left out of the gist backup */
+  gistBackup: boolean
+}
+
 export interface Collections {
   projects: Project
   entries: TimeEntry
@@ -265,6 +384,10 @@ export interface Collections {
   snippets: Snippet
   pdfs: PdfDoc
   readings: Reading
+  engagements: Engagement
+  explogs: ExpLog
+  references: Reference
+  expprofile: ExpProfile
 }
 
 export type CollectionName = keyof Collections
@@ -284,6 +407,10 @@ export const COLLECTIONS: CollectionName[] = [
   'snippets',
   'pdfs',
   'readings',
+  'engagements',
+  'explogs',
+  'references',
+  'expprofile',
 ]
 
 export type Tables = { [K in CollectionName]: Record<string, Collections[K]> }

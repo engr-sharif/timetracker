@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { BookOpenText, FileText, FolderOpen, Inbox, NotebookPen, Share2 } from 'lucide-react'
+import { Award, BookOpenText, FileText, FolderOpen, Inbox, NotebookPen, Share2 } from 'lucide-react'
 import { formatBytes } from '@/lib/utils'
 import { putBlob } from '@/lib/files'
 import { takeShared, type SharedItem } from '@/lib/pwa'
@@ -13,6 +13,7 @@ import { Spinner } from '@/components/ui/button'
 import { doc, docToText, p } from '@/features/notes/noteUtils'
 import { kindOf } from '@/features/reader/importers'
 import { guessTitle, importFiles, importText } from '@/features/reader/readings'
+import { handOffFiles } from '@/features/experience/handoff'
 
 /** Where things shared to the installed app (share sheet, "Open with") land. */
 export default function SharePage() {
@@ -140,6 +141,18 @@ export default function SharePage() {
               }
             >
               Save as note
+            </Button>
+          )}
+          {item.files.length > 0 && (
+            <Button
+              size="lg"
+              icon={<Award className="size-4" />}
+              onClick={() => {
+                handOffFiles(item.files)
+                navigate('/experience/log')
+              }}
+            >
+              Add to Experience
             </Button>
           )}
           {item.files.length > 0 && (
