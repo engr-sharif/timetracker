@@ -53,14 +53,23 @@ interface Cursor {
 }
 
 const cursorKey = (uid: string) => `wb.cloud.cursor.${uid}`
-const readCursor = (uid: string): Cursor => {
+/** Which record types this version understands. */
+const KNOWN = COLLECTIONS.join(',')
+
+/**
+ * How far this device has read. A version of the app that doesn't know a record type skips those
+ * rows but still moves past them, so after an update that adds types, read from the start again.
+ */
+export const readCursor = (uid: string): Cursor => {
   try {
-    return { seq: 0, pushedAt: '', ...JSON.parse(localStorage.getItem(cursorKey(uid)) ?? '{}') }
+    const { known, ...saved } = JSON.parse(localStorage.getItem(cursorKey(uid)) ?? '{}')
+    const c = { seq: 0, pushedAt: '', ...saved }
+    return known === KNOWN ? c : { ...c, seq: 0 }
   } catch {
     return { seq: 0, pushedAt: '' }
   }
 }
-const writeCursor = (uid: string, c: Cursor) => localStorage.setItem(cursorKey(uid), JSON.stringify(c))
+export const writeCursor = (uid: string, c: Cursor) => localStorage.setItem(cursorKey(uid), JSON.stringify({ ...c, known: KNOWN }))
 
 const toUser = (u: User | null | undefined): CloudUser | null =>
   u
@@ -225,7 +234,8 @@ function subscribeLive(sb: SupabaseClient, uid: string) {
       if (!row?.id) return
       applyRows([row])
       const c = readCursor(uid)
-      if ((row.seq ?? 0) > c.seq) writeCursor(uid, { ...c, seq: row.seq! })
+      // Until the first full read is done, don't move past rows it still has to fetch.
+      if (c.seq && (row.seq ?? 0) > c.seq) writeCursor(uid, { ...c, seq: row.seq! })
       useCloud.setState({ lastSyncedAt: new Date().toISOString() })
     })
     .subscribe((status) => useCloud.setState({ live: status === 'SUBSCRIBED' }))
