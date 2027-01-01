@@ -20,6 +20,7 @@ One place for consulting work: **projects with task codes, weekly timesheets, ta
 | **Whiteboards** | Infinite canvas powered by [Excalidraw](https://github.com/excalidraw/excalidraw). **Smart ink** turns rough pen strokes into clean rectangles, ellipses, diamonds and arrows (pause before lifting, or turn on auto). Arrows attach to the shapes they touch. Other features: Mermaid → diagram, insert PDF pages and images to sketch over, templates, and PNG/SVG export. With AI you can also describe a process to get a flowchart, clean up a sketch into a diagram, turn handwriting into text, and turn a board into tasks or a note. |
 | **PDF Studio** | Open drawings, specs and reports and work on them in place. **Markup:** pressure-sensitive pen, highlighter plus text highlight/underline/strike, rectangles, ellipses, polygons, revision clouds, arrows, text, callouts, review stamps, signatures and redaction. **Measure:** set the scale from a standard preset or a known dimension, then use length, polylength, area and count, with a takeoff panel and CSV export. **Organize:** reorder, rotate, duplicate, delete, insert and extract pages, and combine PDFs. **Compare:** overlay, swipe or side-by-side revisions, auto-align them, and auto-cloud the changes. **OCR** runs on-device and makes scans searchable. **Export** flattens markups, truly removes redacted content, and embeds the OCR text. Markups have status, comments, a CSV review log, and can become tasks. **Ask:** answers with page citations (AI). |
 | **Speed Reader** | Read documents one word at a time (RSVP), with each word aligned on its *optimal recognition point*: the highlighted letter stays fixed at the centre, so your eyes never move. **Open:** PDF (joins lines, fixes hyphenation, drops running headers and page numbers, uses the PDF outline as chapters, OCRs scanned pages), EPUB (chapters from the book's table of contents), Word `.docx`, Markdown, HTML, RTF, text, pasted text, or photos of printed pages (on-device OCR). **Pacing:** 60–1500 wpm. Smart timing gives rare and long words, numbers and punctuation more time and common words less; it adds sentence and paragraph pauses, eases back in after a pause, and rewinds to the sentence start when you resume. Chunk mode shows 1–3 words, and speed training raises the pace each minute up to a target. **Modes:** *Focus* (one word), *Flow* (the full text with a moving highlight), *Listen* (text-to-speech with the word following the voice). **Navigate:** tap or press Space; arrows step a word (Shift for a sentence); drag sideways to scrub and up/down to change speed; a chapter-marked progress bar; contents, bookmarks and search; while paused, the surrounding sentence appears and you can tap any word to jump to it. **Display:** five reading themes, four fonts, text size, focus guides, faint neighbour words, optional haptics. **Library:** New / In progress / Finished, time left at your pace, and stats (words today and this week, average wpm, streak). Your position syncs across devices. **Reading assistant (AI):** recap so far, explain this passage, key takeaways, a comprehension quiz that suggests a speed change, and Q&A. It only sees the text up to where you are. |
+| **Experience** | A record for the California PE (Civil) application. **Log** what you engineered, dated to when the work happened, with PDFs or just a document reference. **Backfill** old work from files (dates are read from the document, file name or properties) or from your timesheet. **Engagements** mirror Part A of the Board's form, with its 800-character limits, live checks, and months worked out from dates, hours and education. **References** track who can carry months. **Export** a Part A worksheet PDF, a copy view for BPELSG Connect, CSV, and a backup zip with the files. |
 | **Files** | Drag-and-drop storage with folders, stars, project links, and previews for images, PDFs, video and text. |
 | **Tools** | Snippet clipboard, engineering unit converter (flow, stress, force, moment, line load, …), a calc pad that evaluates as you type, and a focus timer. |
 
@@ -52,6 +53,7 @@ supabase/       SQL for Workbench Cloud (run once in your project)
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck + production build into dist/
+npm test           # unit and screen tests (vitest)
 ```
 
 ## Deploy (GitHub Pages)
@@ -97,6 +99,13 @@ On Android and desktop you can also share PDFs, books, documents or articles fro
 1. [Create a GitHub token](https://github.com/settings/tokens/new?scopes=gist&description=Workbench%20sync) with **only** the `gist` scope.
 2. Paste it during onboarding, or later under **Settings → Gist backup**.
 3. Use the same token on another device and Workbench finds your gist and merges.
+
+## Experience: privacy and rules
+
+- Experience records and evidence live in your browser, and in your own Workbench Cloud when you're signed in. None of it is in this repository.
+- They're **left out of the gist backup** by default, because a secret gist is unlisted rather than private: anyone with its address can read it. There's a switch on Experience → Overview.
+- Without Workbench Cloud there is one copy, on one device. Use **Experience → Export → Backup** now and then.
+- The rules in `src/features/experience/model.ts` and `checks.ts` come from the Board's instructions (rev. 4/2025) and Board Rules (2026), linked in the app. They're prompts, not a ruling. The Board decides what qualifies.
 
 ## AI setup (optional)
 

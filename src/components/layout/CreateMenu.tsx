@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router'
-import { CalendarDays, Clock, Lightbulb, NotebookPen, Shapes, SquareCheckBig } from 'lucide-react'
+import { Award, CalendarDays, Clock, Lightbulb, NotebookPen, Shapes, SquareCheckBig } from 'lucide-react'
 import { MenuItem, MenuSeparator } from '@/components/ui/popover'
 import { useUI } from '@/store/ui'
 import { ws } from '@/store/workspace'
@@ -13,6 +13,7 @@ export function useCreateActions() {
     time: () => openCapture('time'),
     idea: () => openCapture('idea'),
     event: () => openCapture('event'),
+    experience: () => openCapture('experience'),
     note: (projectId?: string) => {
       const n = ws().create('notes', { title: '', icon: '📝', content: emptyNoteContent(), text: '', pinned: false, tags: [], projectId })
       navigate(`/notes/${n.id}`)
@@ -36,6 +37,9 @@ export function CreateMenuItems() {
       </MenuItem>
       <MenuItem icon={<CalendarDays />} onSelect={a.event} shortcut="E">
         New event
+      </MenuItem>
+      <MenuItem icon={<Award />} onSelect={a.experience} shortcut="X">
+        Log experience
       </MenuItem>
       <MenuSeparator />
       <MenuItem icon={<NotebookPen />} onSelect={() => a.note()}>

@@ -4,6 +4,7 @@ import { Command } from 'cmdk'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   ArrowRight,
+  Award,
   CalendarDays,
   Clock,
   CornerDownLeft,
@@ -124,6 +125,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
           <Item icon={<SquareCheckBig />} onSelect={run(create.task)} shortcut="C">New task</Item>
           <Item icon={<Clock />} onSelect={run(create.time)} shortcut="L">Log time</Item>
           <Item icon={<CalendarDays />} onSelect={run(create.event)} shortcut="E">New calendar event</Item>
+          <Item icon={<Award />} onSelect={run(create.experience)} shortcut="X">Log experience</Item>
           <Item icon={<NotebookPen />} onSelect={run(() => create.note())}>New note</Item>
           <Item icon={<Lightbulb />} onSelect={run(create.idea)} shortcut="I">Capture an idea</Item>
           <Item icon={<Shapes />} onSelect={run(() => create.board())}>New whiteboard</Item>
@@ -190,6 +192,15 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
                 .map((i) => (
                   <Item key={i.id} icon={<Lightbulb />} onSelect={go(`/ideas?focus=${i.id}`)} value={`idea ${i.text}`}>
                     {i.text.slice(0, 80)}
+                  </Item>
+                ))}
+            </Command.Group>
+            <Command.Group heading="Experience">
+              {Object.values(tables.explogs)
+                .slice(0, 400)
+                .map((l) => (
+                  <Item key={l.id} icon={<Award />} onSelect={run(() => useUI.getState().openCapture('experience', { logId: l.id }))} value={`experience ${l.title} ${l.work.slice(0, 200)} ${l.fixedWork}`} hint={l.date.slice(0, 7)}>
+                    {l.title || 'Untitled entry'}
                   </Item>
                 ))}
             </Command.Group>

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export type CaptureKind = 'task' | 'time' | 'idea' | 'note' | 'event'
+export type CaptureKind = 'task' | 'time' | 'idea' | 'note' | 'event' | 'experience'
 
 interface UIState {
   paletteOpen: boolean

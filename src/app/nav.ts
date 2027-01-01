@@ -1,4 +1,5 @@
 import {
+  Award,
   BookOpenText,
   CalendarDays,
   Clock,
@@ -31,6 +32,7 @@ export const NAV: NavItem[] = [
   { to: '/tasks', label: 'Tasks', icon: SquareCheckBig, key: 'k', group: 'work' },
   { to: '/calendar', label: 'Calendar', icon: CalendarDays, key: 'c', group: 'work' },
   { to: '/messages', label: 'Messages', icon: MessagesSquare, key: 'm', group: 'work' },
+  { to: '/experience', label: 'Experience', icon: Award, key: 'x', group: 'work' },
   { to: '/projects', label: 'Projects', icon: FolderKanban, key: 'p', group: 'think' },
   { to: '/notes', label: 'Notes', icon: NotebookPen, key: 'n', group: 'think' },
   { to: '/ideas', label: 'Ideas', icon: Lightbulb, key: 'i', group: 'think' },

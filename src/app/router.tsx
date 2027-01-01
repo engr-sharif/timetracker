@@ -17,6 +17,7 @@ const FilesPage = lazy(() => import('@/features/files/FilesPage'))
 const PdfStudioPage = lazy(() => import('@/features/pdf/PdfStudioPage'))
 const ReaderPage = lazy(() => import('@/features/reader/ReaderPage'))
 const SharePage = lazy(() => import('@/features/share/SharePage'))
+const ExperiencePage = lazy(() => import('@/features/experience/ExperiencePage'))
 const ToolsPage = lazy(() => import('@/features/tools/ToolsPage'))
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'))
 
@@ -39,6 +40,7 @@ export const router = createHashRouter([
       { path: 'files', element: <FilesPage /> },
       { path: 'pdf/:id?', element: <PdfStudioPage /> },
       { path: 'read/:id?', element: <ReaderPage /> },
+      { path: 'experience/:tab?/:id?', element: <ExperiencePage /> },
       { path: 'share', element: <SharePage /> },
       { path: 'tools/:tool?', element: <ToolsPage /> },
       { path: 'settings', element: <SettingsPage /> },

@@ -39,6 +39,7 @@ export function AppShell() {
     { combo: 'l', handler: () => ui.openCapture('time') },
     { combo: 'i', handler: () => ui.openCapture('idea') },
     { combo: 'e', handler: () => ui.openCapture('event') },
+    { combo: 'x', handler: () => ui.openCapture('experience') },
     {
       combo: 't',
       handler: () => {
